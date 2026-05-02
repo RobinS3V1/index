@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Asistan">
+<meta name="theme-color" content="#111110">
+<title>Asistan</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --accent:#C15F3C;
+  --accent-dark:#A04D2E;
+  --accent-light:#2A1810;
+
+  --bg:#111110;
+  --surface:#1A1917;
+  --surface2:#222120;
+  --border:#2E2C2A;
+  --border-light:#3A3835;
+
+  --text:#F0EDE8;
+  --text-secondary:#9E9A94;
+  --muted:#6B6762;
+
+  --user-bg:#1E1410;
+  --user-border:#4A2E1E;
+
+  --font:'DM Sans',sans-serif;
+  --mono:'DM Mono',monospace;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--font);overflow:hidden}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:760px;margin:0 auto}
+
+#header{padding:14px 20px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;flex-shrink:0;background:var(--surface)}
+#status-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0;animation:pulse 2.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+#header-text{flex:1}
+#header-title{font-size:15px;font-weight:500;color:var(--text)}
+#header-sub{font-size:12px;color:var(--muted);font-family:var(--mono);margin-top:1px}
+#clear-btn{background:none;border:1px solid var(--border-light);color:var(--text-secondary);padding:6px 14px;border-radius:20px;font-size:12px;cursor:pointer;font-family:var(--font);transition:background 0.15s}
+#clear-btn:hover{background:var(--surface2)}
+
+#setup-banner{margin:16px;padding:16px 18px;background:var(--surface);border:1px solid var(--border);border-radius:12px;display:none}
+#setup-banner p{font-size:13px;color:var(--text-secondary);margin-bottom:12px;line-height:1.6}
+#setup-row{display:flex;gap:8px}
+#api-input{flex:1;background:var(--bg);border:1px solid var(--border-light);color:var(--text);padding:9px 12px;border-radius:8px;font-size:13px;font-family:var(--mono);outline:none;transition:border-color 0.15s}
+#api-input:focus{border-color:var(--accent)}
+#save-btn{background:var(--accent);color:#fff;border:none;padding:9px 18px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font);transition:background 0.15s;white-space:nowrap}
+#save-btn:hover{background:var(--accent-dark)}
+
+#messages{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth;background:var(--bg)}
+#messages::-webkit-scrollbar{width:4px}
+#messages::-webkit-scrollbar-thumb{background:var(--border-light);border-radius:2px}
+
+.msg{max-width:78%;line-height:1.65;font-size:15px;padding:12px 16px;border-radius:18px;word-break:break-word;animation:fadeIn 0.2s ease;white-space:pre-wrap}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.msg.user{align-self:flex-end;background:var(--user-bg);border:1px solid var(--user-border);border-bottom-right-radius:4px;color:var(--text)}
+.msg.assistant{align-self:flex-start;background:var(--surface);border:1px solid var(--border);border-bottom-left-radius:4px;color:var(--text)}
+.msg.error{align-self:center;background:#1E0E08;border:1px solid #5A2010;color:#E87A5A;font-size:13px;text-align:center;max-width:90%;border-radius:10px}
+.msg.thinking{align-self:flex-start;background:var(--surface);border:1px solid var(--border);border-bottom-left-radius:4px;color:var(--muted);font-size:14px;font-style:italic}
+.thinking-dots::after{content:'...';animation:dots 1.2s infinite}
+@keyframes dots{0%{content:'.'}33%{content:'..'}66%{content:'...'}100%{content:'.'}}
+.msg img{max-width:100%;border-radius:8px;margin-top:8px;display:block}
+
+#attach-preview{display:none;padding:8px 16px;border-top:1px solid var(--border);background:var(--surface);flex-shrink:0;flex-wrap:wrap;gap:8px}
+.preview-chip{display:inline-flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:5px 10px;font-size:12px;color:var(--text)}
+.preview-chip button{background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;line-height:1;padding:0 2px}
+.preview-chip img{width:28px;height:28px;border-radius:4px;object-fit:cover}
+
+#input-area{padding:10px 16px 18px;border-top:1px solid var(--border);display:flex;gap:10px;align-items:flex-end;flex-shrink:0;background:var(--surface)}
+#attach-btn{width:38px;height:38px;border-radius:50%;background:none;border:1px solid var(--border-light);color:var(--text-secondary);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background 0.15s}
+#attach-btn:hover{background:var(--surface2)}
+#file-input{display:none}
+#user-input{flex:1;background:var(--bg);border:1px solid var(--border-light);color:var(--text);padding:10px 16px;border-radius:22px;font-size:15px;font-family:var(--font);outline:none;resize:none;max-height:160px;line-height:1.5;overflow-y:auto;transition:border-color 0.15s}
+#user-input:focus{border-color:var(--accent)}
+#user-input::placeholder{color:var(--muted)}
+#send-btn{width:40px;height:40px;border-radius:50%;background:var(--accent);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform 0.1s,background 0.15s}
+#send-btn:hover{background:var(--accent-dark)}
+#send-btn:active{transform:scale(0.92)}
+#send-btn:disabled{background:var(--surface2);cursor:not-allowed}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="header">
+    <div id="status-dot"></div>
+    <div id="header-text">
+      <div id="header-title">Asistan</div>
+      <div id="header-sub">claude haiku-4-5</div>
+    </div>
+    <button id="clear-btn" onclick="clearChat()">Temizle</button>
+  </div>
+
+  <div id="setup-banner">
+    <p>API anahtarını gir — tek seferlik, tarayıcında saklanır.</p>
+    <div id="setup-row">
+      <input id="api-input" type="password" placeholder="sk-ant-..." autocomplete="off" spellcheck="false"/>
+      <button id="save-btn" onclick="saveKey()">Kaydet</button>
+    </div>
+  </div>
+
+  <div id="messages"></div>
+  <div id="attach-preview"></div>
+
+  <div id="input-area">
+    <button id="attach-btn" onclick="document.getElementById('file-input').click()" title="Dosya ekle">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/>
+      </svg>
+    </button>
+    <input id="file-input" type="file" accept="image/*,.txt,.pdf,.md,.csv,.json,.js,.py,.cpp,.h,.html,.css" multiple onchange="handleFiles(this.files)"/>
+    <textarea id="user-input" placeholder="Yaz..." rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+    <button id="send-btn" onclick="sendMessage()">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<script>
+const MODEL='claude-haiku-4-5-20251001';
+const IMAGE_TYPES=['image/jpeg','image/png','image/gif','image/webp'];
+let history=[],apiKey='',pendingFiles=[];
+
+function init(){
+  apiKey=localStorage.getItem('claude_key')||'';
+  try{const s=localStorage.getItem('claude_history');if(s)history=JSON.parse(s);}catch(e){}
+  if(!apiKey)document.getElementById('setup-banner').style.display='block';
+  renderHistory();scrollDown();
+}
+
+function saveKey(){
+  const v=document.getElementById('api-input').value.trim();
+  if(!v.startsWith('sk-ant-')){alert('Geçersiz format — sk-ant- ile başlamalı');return;}
+  apiKey=v;localStorage.setItem('claude_key',apiKey);
+  document.getElementById('setup-banner').style.display='none';
+  addDiv('assistant','API anahtarı kaydedildi. Merhaba! Nasıl yardımcı olabilirim?');
+}
+
+function renderHistory(){
+  const el=document.getElementById('messages');el.innerHTML='';
+  history.forEach(m=>{
+    if(typeof m.content==='string'){addDiv(m.role,m.content);}
+    else if(Array.isArray(m.content)){
+      const txt=m.content.filter(b=>b.type==='text').map(b=>b.text).join('\n');
+      const div=addDiv(m.role,txt);
+      m.content.filter(b=>b.type==='image').forEach(b=>{
+        const i=document.createElement('img');
+        i.src='data:'+b.source.media_type+';base64,'+b.source.data;
+        div.appendChild(i);
+      });
+    }
+  });
+}
+
+function addDiv(role,text){
+  const el=document.getElementById('messages');
+  const d=document.createElement('div');d.className='msg '+role;d.textContent=text;
+  el.appendChild(d);scrollDown();return d;
+}
+
+function scrollDown(){const el=document.getElementById('messages');setTimeout(()=>el.scrollTop=el.scrollHeight,50);}
+function handleKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}}
+function autoResize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,160)+'px';}
+
+function clearChat(){
+  if(!confirm('Sohbet geçmişi silinsin mi?'))return;
+  history=[];localStorage.removeItem('claude_history');
+  document.getElementById('messages').innerHTML='';
+}
+
+async function handleFiles(files){
+  for(const f of files){
+    if(f.size>5*1024*1024){alert(f.name+' çok büyük (max 5MB)');continue;}
+    const data=await readFile(f);
+    pendingFiles.push({name:f.name,type:f.type,data});
+  }
+  renderPreviews();
+  document.getElementById('file-input').value='';
+}
+
+function readFile(file){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    if(IMAGE_TYPES.includes(file.type)){r.onload=e=>res(e.target.result.split(',')[1]);r.readAsDataURL(file);}
+    else{r.onload=e=>res(e.target.result);r.readAsText(file);}
+    r.onerror=rej;
+  });
+}
+
+function renderPreviews(){
+  const el=document.getElementById('attach-preview');
+  el.innerHTML='';
+  if(!pendingFiles.length){el.style.display='none';return;}
+  el.style.display='flex';
+  pendingFiles.forEach((f,i)=>{
+    const chip=document.createElement('div');chip.className='preview-chip';
+    if(IMAGE_TYPES.includes(f.type)){const img=document.createElement('img');img.src='data:'+f.type+';base64,'+f.data;chip.appendChild(img);}
+    else{const ic=document.createElement('span');ic.textContent='📄';ic.style.fontSize='14px';chip.appendChild(ic);}
+    const nm=document.createElement('span');nm.textContent=f.name.length>22?f.name.substring(0,20)+'…':f.name;chip.appendChild(nm);
+    const rb=document.createElement('button');rb.textContent='×';rb.onclick=()=>{pendingFiles.splice(i,1);renderPreviews();};chip.appendChild(rb);
+    el.appendChild(chip);
+  });
+}
+
+async function sendMessage(){
+  const input=document.getElementById('user-input');
+  const btn=document.getElementById('send-btn');
+  const text=input.value.trim();
+  if(!text&&!pendingFiles.length)return;
+  if(!apiKey){document.getElementById('setup-banner').style.display='block';return;}
+
+  input.value='';input.style.height='auto';btn.disabled=true;
+
+  let blocks=[],displayText=text;
+  pendingFiles.forEach(f=>{
+    if(IMAGE_TYPES.includes(f.type)){blocks.push({type:'image',source:{type:'base64',media_type:f.type,data:f.data}});}
+    else{blocks.push({type:'text',text:'[Dosya: '+f.name+']\n'+f.data});displayText=(displayText?displayText+'\n':'')+'['+f.name+']';}
+  });
+  if(text)blocks.push({type:'text',text});
+
+  const userMsg=blocks.length===1&&blocks[0].type==='text'
+    ?{role:'user',content:text}
+    :{role:'user',content:blocks};
+
+  const userDiv=addDiv('user',displayText||'');
+  pendingFiles.filter(f=>IMAGE_TYPES.includes(f.type)).forEach(f=>{
+    const img=document.createElement('img');img.src='data:'+f.type+';base64,'+f.data;userDiv.appendChild(img);
+  });
+  pendingFiles=[];renderPreviews();
+  history.push(userMsg);
+
+  const th=document.createElement('div');th.className='msg thinking';
+  th.innerHTML='<span class="thinking-dots">Düşünüyor</span>';
+  document.getElementById('messages').appendChild(th);scrollDown();
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01'},
+      body:JSON.stringify({
+        model:MODEL,max_tokens:2048,
+        system:'Sen yardımcı bir asistansın. Türkçe konuş. Net ve akıcı yanıtlar ver. Dosya veya kod paylaşıldığında dikkatlice incele.',
+        messages:history
+      })
+    });
+    const data=await res.json();th.remove();
+    if(data.error)throw new Error(data.error.message);
+    const reply=data.content[0].text;
+    history.push({role:'assistant',content:reply});
+    if(history.length>60)history=history.slice(-60);
+    localStorage.setItem('claude_history',JSON.stringify(history));
+    addDiv('assistant',reply);
+  }catch(err){
+    th.remove();
+    const ed=document.createElement('div');ed.className='msg error';ed.textContent='Hata: '+err.message;
+    document.getElementById('messages').appendChild(ed);history.pop();scrollDown();
+  }
+  btn.disabled=false;input.focus();
+}
+
+init();
+</script>
+</body>
+</html>
